@@ -33,7 +33,6 @@ export function QuizResults({
 
         <ResultSummary quizResult={quizResult} />
 
-        {/* Per-question results */}
         <div className="space-y-4">
           {quiz.questions.map((question, qIndex) => (
             <QuestionResultItem
