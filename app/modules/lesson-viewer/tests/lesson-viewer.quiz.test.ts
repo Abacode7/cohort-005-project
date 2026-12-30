@@ -149,9 +149,9 @@ describe("grading", () => {
     expect(scoreWithRight(right)?.grade).toBe(grade);
   });
 
-  it("needs more than 70% to pass", () => {
-    expect(scoreWithRight(7)?.passed).toBe(false);
-    expect(scoreWithRight(8)?.passed).toBe(true);
+  it("passes at the quiz's own passing score of 70%", () => {
+    expect(scoreWithRight(6)?.passed).toBe(false);
+    expect(scoreWithRight(7)?.passed).toBe(true);
   });
 
   it("scores a quiz with no questions as 0, not NaN", () => {
