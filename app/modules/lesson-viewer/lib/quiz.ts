@@ -5,7 +5,6 @@ import {
   quizOptions,
   quizAttempts,
   quizAnswers,
-  QuestionType,
 } from "~/db/schema";
 import type { Db } from "./course";
 
@@ -71,7 +70,6 @@ type QuizQuestion = typeof quizQuestions.$inferSelect;
 type QuizOption = typeof quizOptions.$inferSelect;
 
 function optionsFor(db: Db, questionIds: number[]) {
-  if (questionIds.length === 0) return [];
   return db
     .select()
     .from(quizOptions)
@@ -79,13 +77,7 @@ function optionsFor(db: Db, questionIds: number[]) {
     .all();
 }
 
-const GRADED_TYPES: ReadonlySet<QuestionType> = new Set([
-  QuestionType.MultipleChoice,
-  QuestionType.TrueFalse,
-]);
-
 function findCorrectOptionId(question: QuizQuestion, options: QuizOption[]) {
-  if (!GRADED_TYPES.has(question.questionType)) return null;
   const correct = options.find(
     (option) => option.questionId === question.id && option.isCorrect
   );
