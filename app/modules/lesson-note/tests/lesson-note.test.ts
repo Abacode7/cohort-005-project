@@ -52,6 +52,13 @@ describe("noteDraftState", () => {
     expect(state.canSave).toBe(true);
   });
 
+  it("does not count surrounding whitespace towards the maximum, as the save trims it", () => {
+    const state = noteDraftState(` ${"a".repeat(MAX_NOTE_LENGTH)}\n`, "");
+    expect(state.length).toBe(MAX_NOTE_LENGTH);
+    expect(state.tooLong).toBe(false);
+    expect(state.canSave).toBe(true);
+  });
+
   it("cannot save one character over the maximum", () => {
     const state = noteDraftState("a".repeat(MAX_NOTE_LENGTH + 1), "");
     expect(state.tooLong).toBe(true);

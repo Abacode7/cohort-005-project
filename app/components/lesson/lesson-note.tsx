@@ -13,18 +13,15 @@ export function LessonNote({
 }: {
   note: { body: string; updatedAt: string } | null;
 }) {
-  const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
-  const isSaving = fetcher.state !== "idle";
-  const error = fetcher.data?.error;
+  const { fetcher, isSaving, error, onSubmit } = useNoteSave(draft);
   const state = noteDraftState(draft, note?.body);
 
   return (
     <Card className="mb-8">
       <CardContent className="p-6">
         <NoteHeader />
-
-        <fetcher.Form method="post" className="space-y-2">
+        <fetcher.Form method="post" className="space-y-2" onSubmit={onSubmit}>
           <input type="hidden" name="intent" value="save-note" />
           <Textarea
             name="body"
@@ -43,13 +40,11 @@ export function LessonNote({
             >
               {isSaving ? "Saving..." : "Save note"}
             </Button>
-
             <NoteStatus
               error={error}
               unsaved={state.unsaved}
               updatedAt={note?.updatedAt}
             />
-
             <NoteLength state={state} />
           </div>
 
@@ -60,6 +55,20 @@ export function LessonNote({
       </CardContent>
     </Card>
   );
+}
+
+function useNoteSave(draft: string) {
+  const fetcher = useFetcher<{ ok: boolean; error?: string }>();
+  const [submittedDraft, setSubmittedDraft] = useState<string | null>(null);
+  // A failed save's message is about the text that was sent; once the
+  // Student edits it, it no longer applies.
+  const error = draft === submittedDraft ? fetcher.data?.error : undefined;
+  return {
+    fetcher,
+    isSaving: fetcher.state !== "idle",
+    error,
+    onSubmit: () => setSubmittedDraft(draft),
+  };
 }
 
 function NoteStatus({

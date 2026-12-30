@@ -12,13 +12,15 @@ export function describeDraft(
   savedBody: string,
   maxLength: number
 ): NoteDraftState {
-  const tooLong = draft.length > maxLength;
+  // saveNote trims the body before it checks the limit or stores it, so
+  // surrounding whitespace neither counts nor is a change.
+  const body = draft.trim();
+  const tooLong = body.length > maxLength;
   // The save action rejects a blank note, so the button must not offer it.
-  const empty = draft.trim().length === 0;
-  // saveNote trims the body, so trailing whitespace is not a change.
-  const unsaved = draft.trim() !== savedBody;
+  const empty = body.length === 0;
+  const unsaved = body !== savedBody;
   return {
-    length: draft.length,
+    length: body.length,
     maxLength,
     tooLong,
     empty,
