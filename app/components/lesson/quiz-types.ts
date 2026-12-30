@@ -1,31 +1,11 @@
-export type Quiz = {
-  id: number;
-  title: string;
-  passingScore: number;
-  questions: QuizQuestion[];
-};
+import type { Route } from "../../routes/+types/courses.$slug.lessons.$lessonId";
+import type { FullLessonData } from "./lesson-data";
 
-export type QuizQuestion = {
-  id: number;
-  questionText: string;
-  questionType: string;
-  position: number;
-  options: Array<{ id: number; optionText: string }>;
-};
+export type Quiz = NonNullable<FullLessonData["quiz"]>;
+export type QuizQuestion = Quiz["questions"][number];
 
-export type QuestionResult = {
-  questionId: number;
-  correct: boolean;
-  selectedOptionId: number | null;
-  correctOptionId: number | null;
-};
-
-export type QuizResult = {
-  attemptId: number;
-  score: number;
-  passed: boolean;
-  grade: string;
-  totalCorrect: number;
-  totalQuestions: number;
-  questionResults: QuestionResult[];
-};
+export type QuizResult = Extract<
+  NonNullable<Route.ComponentProps["actionData"]>,
+  { quizResult: unknown }
+>["quizResult"];
+export type QuestionResult = QuizResult["questionResults"][number];
