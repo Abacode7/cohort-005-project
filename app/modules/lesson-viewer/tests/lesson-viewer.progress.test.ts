@@ -4,6 +4,8 @@ import * as schema from "~/db/schema";
 import { LessonProgressStatus } from "~/db/schema";
 import { addOtherCourse, setUpCourse, type Course } from "./fixtures";
 
+const NOW = new Date(2026, 9, 6, 12, 0, 0);
+
 let c: Course;
 
 beforeEach(() => {
@@ -36,14 +38,20 @@ describe("lesson progress", () => {
       c.viewer.getLessonProgress(c.user.id, c.lessons.first.id)?.status
     ).toBe(LessonProgressStatus.InProgress);
 
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
     const progress = c.viewer.getLessonProgress(c.user.id, c.lessons.first.id);
     expect(progress?.status).toBe(LessonProgressStatus.Completed);
-    expect(progress?.completedAt).not.toBeNull();
+    expect(progress?.completedAt).toBe(NOW.toISOString());
   });
 
   it("does not move a completed lesson back to in progress", () => {
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
     c.viewer.markLessonInProgress(c.user.id, c.lessons.first.id);
 
     expect(
@@ -52,16 +60,25 @@ describe("lesson progress", () => {
   });
 
   it("can complete a lesson that was never started", () => {
-    c.viewer.markLessonComplete(c.user.id, c.lessons.second.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.second.id },
+      NOW
+    );
     expect(
       c.viewer.getLessonProgress(c.user.id, c.lessons.second.id)?.status
     ).toBe(LessonProgressStatus.Completed);
   });
 
   it("lists the Student's progress across the whole course, and no one else's", () => {
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
     c.viewer.markLessonInProgress(c.user.id, c.lessons.third.id);
-    c.viewer.markLessonComplete(c.instructor.id, c.lessons.second.id);
+    c.viewer.markLessonComplete(
+      { userId: c.instructor.id, lessonId: c.lessons.second.id },
+      NOW
+    );
 
     const rows = c.viewer.getLessonProgressForCourse(c.user.id, c.course.id);
     expect(rows.map((r) => [r.lessonId, r.status]).sort()).toEqual(
@@ -83,8 +100,14 @@ describe("lesson progress", () => {
 
   it("leaves out progress in another course", () => {
     const other = addOtherCourse(c);
-    c.viewer.markLessonComplete(c.user.id, other.lesson.id);
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: other.lesson.id },
+      NOW
+    );
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
 
     expect(
       c.viewer
@@ -95,7 +118,10 @@ describe("lesson progress", () => {
 
   it("lists no progress for a course whose modules have no lessons", () => {
     const other = addOtherCourse(c);
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
     c.db
       .delete(schema.lessons)
       .where(eq(schema.lessons.id, other.lesson.id))
@@ -107,7 +133,10 @@ describe("lesson progress", () => {
   });
 
   it("lists no progress for a course with no modules", () => {
-    c.viewer.markLessonComplete(c.user.id, c.lessons.first.id);
+    c.viewer.markLessonComplete(
+      { userId: c.user.id, lessonId: c.lessons.first.id },
+      NOW
+    );
     expect(c.viewer.getLessonProgressForCourse(c.user.id, 9999)).toEqual([]);
   });
 });

@@ -29,8 +29,8 @@ export function createLessonViewer(database: Db) {
       progress.getLessonProgress(database, userId, lessonId),
     getLessonProgressForCourse: (userId: number, courseId: number) =>
       progress.getLessonProgressForCourse(database, userId, courseId),
-    markLessonComplete: (userId: number, lessonId: number) =>
-      progress.markLessonComplete(database, userId, lessonId),
+    markLessonComplete: (ids: Ids, now: Date) =>
+      progress.markLessonComplete(database, ids, now),
     markLessonInProgress: (userId: number, lessonId: number) =>
       progress.markLessonInProgress(database, userId, lessonId),
     getLastWatchPosition: (userId: number, lessonId: number) =>
